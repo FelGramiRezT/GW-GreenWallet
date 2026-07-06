@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GW GreenWallet | Últimos Movimientos</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../CSS/style.css">
+</head>
+<body>
+  <div class="container mt-4">
+    <h1 class="mb-1">📋 Últimos Movimientos</h1>
+    <p class="mb-3 text-muted">Filtrá por tipo de movimiento para ver el detalle.</p>
+
+    <div class="mb-4">
+      <label for="filtroTipo" class="form-label">Filtrar por tipo:</label>
+      <select id="filtroTipo" class="form-select">
+        <option value="todos">Todos</option>
+        <option value="compra">Compra</option>
+        <option value="deposito">Depósito</option>
+        <option value="transferencia_recibida">Transferencia recibida</option>
+        <option value="transferencia_enviada">Transferencia enviada</option>
+      </select>
+    </div>
+
+    <ul id="listaMovimientos" class="list-group mb-4"></ul>
+
+    <a href="menu.html" class="btn btn-secondary w-100">Volver al Menú Principal</a>
+  </div>
+
+  <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    if (localStorage.getItem('walletLoggedIn') !== 'true') {
+      window.location.href = '../index.html';
+    }
+
+    const listaTransacciones = [
+      { tipo: 'compra',                  descripcion: 'Compra en línea',       monto: -50,    fecha: '30/06/2026, 08:00' },
+      { tipo: 'deposito',                descripcion: 'Depósito inicial',       monto: 60000,  fecha: '30/06/2026, 09:00' },
+      { tipo: 'transferencia_recibida',  descripcion: 'Transferencia recibida', monto: 75,     fecha: '29/06/2026, 18:00' },
+      { tipo: 'compra',                  descripcion: 'Compra en línea',        monto: -5550,  fecha: '29/06/2026, 14:30' },
+      { tipo: 'deposito',                descripcion: 'Depósito misma cuenta',  monto: 10500,  fecha: '28/06/2026, 11:00' },
+      { tipo: 'transferencia_recibida',  descripcion: 'Transferencia recibida', monto: 7575,   fecha: '28/06/2026, 10:00' }
+    ];
+
+    function getTodasTransacciones() {
+      const reales = JSON.parse(localStorage.getItem('walletTransacciones') || '[]');
+      return reales.concat(listaTransacciones);
+    }
+
+    function getTipoTransaccion(tipo) {
+      const tipos = {
+        compra:                 'Compra',
+        deposito:               'Depósito',
+        transferencia_recibida: 'Transferencia recibida',
+        transferencia_enviada:  'Transferencia enviada'
+      };
+      return tipos[tipo] || tipo;
+    }
+
+    function mostrarUltimosMovimientos(filtro) {
+      const todas = getTodasTransacciones();
+      const filtradas = filtro === 'todos'
+        ? todas
+        : todas.filter(function(tx) { return tx.tipo === filtro; });
+
+      $('#listaMovimientos').empty();
+
+      if (!filtradas.length) {
+        $('#listaMovimientos').html('<li class="list-group-item text-muted">No hay movimientos para este filtro.</li>');
+        return;
+      }
+
+      filtradas.forEach(function(tx) {
+        const colorClass = tx.monto >= 0 ? 'text-success' : 'text-danger';
+        const signo      = tx.monto >= 0 ? '+' : '';
+        $('#listaMovimientos').append(
+          '<li class="list-group-item d-flex justify-content-between align-items-center">' +
+            '<div>' +
+              '<strong>' + tx.descripcion + '</strong>' +
+              '<div class="text-muted small">' + getTipoTransaccion(tx.tipo) + ' · ' + tx.fecha + '</div>' +
+            '</div>' +
+            '<span class="' + colorClass + ' fw-bold">' + signo + '$' + Math.abs(tx.monto).toLocaleString('es-CL') + '</span>' +
+          '</li>'
+        );
+      });
+    }
+
+    mostrarUltimosMovimientos('todos');
+
+    $('#filtroTipo').on('change', function() {
+      mostrarUltimosMovimientos($(this).val());
+    });
+  </script>
+</body>
+</html>
